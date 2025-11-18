@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Ranking Kehadiran & Amalan Baik Murid</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --ink:#111827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --accent-soft:#e5edff;
+  --border:#e5e7eb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+}
+.wrapper{
+  max-width:1100px;
+  margin:16px auto 32px;
+  padding:0 12px;
+}
+h1{
+  font-size:1.4rem;
+  margin-bottom:4px;
+}
+h2{
+  font-size:1.1rem;
+  margin:16px 0 8px;
+}
+.subtitle{
+  font-size:.9rem;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+.card{
+  background:var(--card);
+  border-radius:10px;
+  padding:14px 16px;
+  box-shadow:0 8px 18px rgba(15,23,42,.06);
+  border:1px solid var(--border);
+}
+label{
+  font-size:.85rem;
+  font-weight:500;
+  display:block;
+  margin-bottom:4px;
+}
+input[type="number"], select, textarea{
+  width:100%;
+  border-radius:8px;
+  border:1px solid var(--border);
+  padding:8px 10px;
+  font:inherit;
+  outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input[type="number"]:focus,
+select:focus,
+textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(37,99,235,.35);
+}
+textarea{
+  min-height:140px;
+  resize:vertical;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:.85rem;
+}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:10px;
+}
+.col{
+  flex:1 1 140px;
+}
+.col-2{
+  flex:2 1 260px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:999px;
+  border:none;
+  background:var(--accent);
+  color:#fff;
+  font-size:.9rem;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:4px;
+}
+.btn:active{transform:translateY(1px)}
+.btn-secondary{
+  background:#eef2ff;
+  color:#3730a3;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:.75rem;
+  font-weight:500;
+}
+.badge span{
+  font-size:.8rem;
+}
+.tables{
+  margin-top:16px;
+  display:grid;
+  gap:16px;
+}
+@media (min-width:900px){
+  .tables{
+    grid-template-columns:1fr 1fr;
+  }
+}
+.table-card{
+  background:var(--card);
+  border-radius:10px;
+  padding:10px 10px 12px;
+  border:1px solid var(--border);
+  box-shadow:0 6px 14px rgba(15,23,42,.04);
+  overflow:auto;
+}
+.table-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:6px;
+}
+.table-header h2{
+  margin:0;
+}
+.table-header small{
+  color:var(--muted);
+  font-size:.78rem;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.8rem;
+}
+th,td{
+  padding:6px 8px;
+  text-align:left;
+  border-bottom:1px solid #edf0f5;
+  white-space:nowrap;
+}
+th{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--muted);
+  background:#f9fafb;
+}
+tbody tr:nth-child(even){
+  background:#f9fafb;
+}
+.rank{
+  font-weight:600;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:26px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:#ecfeff;
+  color:#0369a1;
+  font-size:.73rem;
+}
+.footer-note{
+  margin-top:10px;
+  font-size:.75rem;
+  color:var(--muted);
+}
+.highlight{
+  font-weight:600;
+  color:#047857;
+}
+.alert{
+  margin-top:6px;
+  font-size:.8rem;
+  color:#b91c1c;
+}
+.small{
+  font-size:.78rem;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="card">
+    <h1>Ranking Kehadiran & Amalan Baik Murid</h1>
+    <div class="subtitle">
+      Saring dan susun murid mengikut <b>jumlah kehadiran terbanyak</b> (daripada jumlah hari persekolahan)
+      dan <b>jumlah amalan baik terbanyak</b>.
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="totalDays">Jumlah hari persekolahan (hari)</label>
+        <input type="number" id="totalDays" value="196" min="1">
+        <div class="small">Default: <b>196 hari</b> (boleh ubah jika perlu).</div>
+      </div>
+      <div class="col">
+        <label for="topN">Had bilangan murid (Top N)</label>
+        <input type="number" id="topN" min="1" placeholder="Contoh: 10 (kosong = semua)">
+      </div>
+      <div class="col">
+        <label for="classFilter">Saring mengikut kelas</label>
+        <select id="classFilter">
+          <option value="">Semua kelas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-2">
+        <label for="dataInput">
+          Data murid (CSV ringkas)
+        </label>
+        <textarea id="dataInput" placeholder="Contoh format:
+Nama,Kelas,Ketidakhadiran,AmalanBaik
+Ali bin Abu,5 Bestari,3,12
+Siti Aminah,5 Bestari,1,5
+Muthu a/l,R 4 Dinamik,8,9"></textarea>
+        <div class="small">
+          Pastikan susunan lajur:
+          <b>Nama, Kelas, Ketidakhadiran, AmalanBaik</b>.<br>
+          Nilai <b>Ketidakhadiran</b> & <b>AmalanBaik</b> mestilah nombor.
+        </div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;justify-content:flex-end;gap:6px;">
+        <button class="btn" id="btnProses">
+          🔍 Jana Ranking
+        </button>
+        <button class="btn btn-secondary" id="btnClear">
+          🧹 Kosongkan Data
+        </button>
+        <div class="badge" style="margin-top:4px;">
+          ℹ️ <span>Formula kehadiran: &nbsp;<b>Jumlah Hadir = Hari Persekolahan − Ketidakhadiran</b></span>
+        </div>
+        <div id="alertBox" class="alert" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Tip: Tuan boleh salin terus senarai murid daripada Excel/Google Sheets dan tampal di sini
+      dalam bentuk <b>CSV</b> (guna koma sebagai pemisah).
+    </div>
+  </div>
+
+  <div class="tables" id="tablesSection" style="display:none;">
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h2>Ranking Kehadiran Murid</h2>
+          <small>Mengikut jumlah kehadiran tertinggi.</small>
+        </div>
+        <div class="badge">✅ Hadir terbanyak</div>
+      </div>
+      <table id="tableKehadiran">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>Ketidakhadiran</th>
+            <th>Jumlah Hadir</th>
+            <th>Amalan Baik</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h2>Ranking Amalan Baik Murid</h2>
+          <small>Mengikut jumlah amalan baik tertinggi.</small>
+        </div>
+        <div class="badge">🌟 Amalan baik terbanyak</div>
+      </div>
+      <table id="tableAmalan">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>Ketidakhadiran</th>
+            <th>Jumlah Hadir</th>
+            <th>Amalan Baik</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const totalDaysInput = document.getElementById('totalDays');
+  const topNInput = document.getElementById('topN');
+  const classFilterSelect = document.getElementById('classFilter');
+  const dataInput = document.getElementById('dataInput');
+  const btnProses = document.getElementById('btnProses');
+  const btnClear = document.getElementById('btnClear');
+  const tablesSection = document.getElementById('tablesSection');
+  const alertBox = document.getElementById('alertBox');
+  const tableKehadiranBody = document.querySelector('#tableKehadiran tbody');
+  const tableAmalanBody = document.querySelector('#tableAmalan tbody');
+
+  let students = [];
+
+  function showAlert(msg){
+    alertBox.textContent = msg;
+    alertBox.style.display = msg ? 'block' : 'none';
+  }
+
+  function parseCSVLine(line){
+    // Cuba pisah ikut koma dahulu, jika kurang 4, cuba ikut ';'
+    let parts = line.split(',');
+    if(parts.length < 4){
+      parts = line.split(';');
+    }
+    return parts.map(p => p.trim());
+  }
+
+  function parseData(){
+    const raw = dataInput.value.trim();
+    if(!raw){
+      showAlert('Sila tampal atau masukkan data murid terlebih dahulu.');
+      return false;
+    }
+    const totalDays = parseInt(totalDaysInput.value,10);
+    if(!totalDays || totalDays <= 0){
+      showAlert('Jumlah hari persekolahan tidak sah. Sila semak input.');
+      return false;
+    }
+
+    const lines = raw.split(/\r?\n/);
+    const parsed = [];
+    let classes = new Set();
+
+    for(let i=0;i<lines.length;i++){
+      let line = lines[i].trim();
+      if(!line) continue;
+      const parts = parseCSVLine(line);
+
+      if(parts.length < 3){
+        // Baris tidak lengkap, abaikan
+        continue;
+      }
+
+      let [nama, kelas, ketidakhadiran, amalanBaik] = parts;
+
+      // Kesan baris header
+      if(i === 0){
+        const headerLike = (
+          nama.toLowerCase().includes('nama') ||
+          kelas.toLowerCase().includes('kelas') ||
+          (ketidakhadiran && ketidakhadiran.toLowerCase().includes('ketidakhadiran')) ||
+          (amalanBaik && amalanBaik.toLowerCase().includes('amalan'))
+        );
+        if(headerLike){
+          continue;
+        }
+      }
+
+      const absent = parseInt((ketidakhadiran||'0').toString().replace(/[^0-9\-]/g,''),10);
+      const good = parseInt((amalanBaik||'0').toString().replace(/[^0-9\-]/g,''),10);
+
+      if(isNaN(absent) || isNaN(good)){
+        // Jika nombor tak sah, abaikan baris ini
+        continue;
+      }
+
+      let hadir = totalDays - absent;
+      if(hadir < 0) hadir = 0;
+      if(hadir > totalDays) hadir = totalDays;
+
+      const kelasClean = kelas || '';
+
+      parsed.push({
+        nama: nama || '(Tanpa Nama)',
+        kelas: kelasClean,
+        ketidakhadiran: absent,
+        amalanBaik: good,
+        hadir: hadir
+      });
+
+      if(kelasClean){
+        classes.add(kelasClean);
+      }
+    }
+
+    if(parsed.length === 0){
+      showAlert('Tiada baris data murid yang sah ditemui. Sila semak format CSV.');
+      return false;
+    }
+
+    students = parsed;
+    populateClassFilter(classes);
+    showAlert('');
+    return true;
+  }
+
+  function populateClassFilter(classesSet){
+    const current = classFilterSelect.value;
+    classFilterSelect.innerHTML = '<option value=\"\">Semua kelas</option>';
+    const list = Array.from(classesSet).sort((a,b)=>a.localeCompare(b,'ms'));
+    list.forEach(k=>{
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k;
+      classFilterSelect.appendChild(opt);
+    });
+    if(list.includes(current)){
+      classFilterSelect.value = current;
+    }
+  }
+
+  function renderTables(){
+    const totalDays = parseInt(totalDaysInput.value,10) || 196;
+    let data = students.slice();
+    const filterClass = classFilterSelect.value.trim();
+    const topN = parseInt(topNInput.value,10);
+
+    if(filterClass){
+      data = data.filter(s => s.kelas === filterClass);
+    }
+
+    if(data.length === 0){
+      tableKehadiranBody.innerHTML = '';
+      tableAmalanBody.innerHTML = '';
+      showAlert('Tiada murid bagi kelas atau tapisan yang dipilih.');
+      return;
+    }else{
+      showAlert('');
+    }
+
+    // Susun untuk kehadiran: hadir desc, amalan desc, nama
+    const byKehadiran = data.slice().sort((a,b)=>{
+      if(b.hadir !== a.hadir) return b.hadir - a.hadir;
+      if(b.amalanBaik !== a.amalanBaik) return b.amalanBaik - a.amalanBaik;
+      return a.nama.localeCompare(b.nama,'ms');
+    });
+
+    // Susun untuk amalan baik: amalan desc, hadir desc, nama
+    const byAmalan = data.slice().sort((a,b)=>{
+      if(b.amalanBaik !== a.amalanBaik) return b.amalanBaik - a.amalanBaik;
+      if(b.hadir !== a.hadir) return b.hadir - a.hadir;
+      return a.nama.localeCompare(b.nama,'ms');
+    });
+
+    const limit = (!isNaN(topN) && topN > 0) ? topN : data.length;
+
+    function buildRows(arr){
+      const rows = [];
+      for(let i=0;i<Math.min(limit, arr.length);i++){
+        const s = arr[i];
+        const tr = document.createElement('tr');
+
+        const tdRank = document.createElement('td');
+        tdRank.className = 'rank';
+        tdRank.textContent = i+1;
+        tr.appendChild(tdRank);
+
+        const tdNama = document.createElement('td');
+        tdNama.textContent = s.nama;
+        tr.appendChild(tdNama);
+
+        const tdKelas = document.createElement('td');
+        tdKelas.textContent = s.kelas;
+        tr.appendChild(tdKelas);
+
+        const tdAbsent = document.createElement('td');
+        tdAbsent.textContent = s.ketidakhadiran;
+        tr.appendChild(tdAbsent);
+
+        const tdHadir = document.createElement('td');
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = s.hadir + ' / ' + totalDays;
+        tdHadir.appendChild(chip);
+        tr.appendChild(tdHadir);
+
+        const tdAmalan = document.createElement('td');
+        tdAmalan.textContent = s.amalanBaik;
+        tr.appendChild(tdAmalan);
+
+        rows.push(tr);
+      }
+      return rows;
+    }
+
+    tableKehadiranBody.innerHTML = '';
+    buildRows(byKehadiran).forEach(tr=>tableKehadiranBody.appendChild(tr));
+
+    tableAmalanBody.innerHTML = '';
+    buildRows(byAmalan).forEach(tr=>tableAmalanBody.appendChild(tr));
+
+    tablesSection.style.display = 'grid';
+  }
+
+  btnProses.addEventListener('click', function(){
+    if(parseData()){
+      renderTables();
+    }
+  });
+
+  btnClear.addEventListener('click', function(){
+    dataInput.value = '';
+    students = [];
+    tableKehadiranBody.innerHTML = '';
+    tableAmalanBody.innerHTML = '';
+    tablesSection.style.display = 'none';
+    showAlert('');
+  });
+
+  classFilterSelect.addEventListener('change', function(){
+    if(students.length){
+      renderTables();
+    }
+  });
+
+  topNInput.addEventListener('change', function(){
+    if(students.length){
+      renderTables();
+    }
+  });
+
+  totalDaysInput.addEventListener('change', function(){
+    if(students.length){
+      // Re-kira hadir berdasarkan jumlah hari baru
+      const totalDays = parseInt(totalDaysInput.value,10) || 196;
+      students.forEach(s=>{
+        s.hadir = totalDays - s.ketidakhadiran;
+        if(s.hadir < 0) s.hadir = 0;
+        if(s.hadir > totalDays) s.hadir = totalDays;
+      });
+      renderTables();
+    }
+  });
+})();
+</script>
+</body>
+</html>
